@@ -161,3 +161,7 @@ cython_debug/
 
 # KiCad DRC reports are build artifacts
 FlatPanelPCB/drc-report*.json
+
+# KiCad local-history snapshots and editor lock files
+FlatPanelPCB/.history/
+FlatPanelPCB/~*
