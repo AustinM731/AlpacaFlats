@@ -2181,8 +2181,9 @@
 			)
 		)
 		(property "Value" "JPD1030-N521-4F"
-			(at -7.1 -10.5 90)
+			(at -5.745 -20.642 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "05f65f8f-75be-44d4-a9f0-cc28bfec0b0c")
 			(effects
 				(font
@@ -4475,6 +4476,7 @@
 		(property "Reference" "L3"
 			(at -0.1659 -7.5184 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "40d51007-cab2-4fec-aeaf-51493afcd43d")
 			(effects
 				(font
@@ -4485,7 +4487,7 @@
 			)
 		)
 		(property "Value" "33uH"
-			(at -0.1659 -9.2964 90)
+			(at -0.888 -2.029 90)
 			(layer "F.SilkS")
 			(uuid "aeb07298-3b34-46e3-b298-a40e494adb88")
 			(effects
