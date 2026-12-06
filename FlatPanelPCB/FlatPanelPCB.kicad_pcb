@@ -105,7 +105,7 @@
 			)
 		)
 		(property "Value" "IRLZ44NPBF"
-			(at 6.0023 -6.8348 270)
+			(at 16.397 3.483 90)
 			(layer "F.SilkS")
 			(uuid "e1e8cdd5-a823-4751-864d-18b5f211fe68")
 			(effects
@@ -3306,8 +3306,8 @@
 				(justify left top)
 			)
 		)
-		(property "Value" "JL636-76202G01"
-			(at -0.7 -0.6 90)
+		(property "Value" "636"
+			(at -10.936 6.557 90)
 			(layer "F.SilkS")
 			(uuid "9b1b7953-603b-4286-85a6-0fa12db21d8b")
 			(effects
