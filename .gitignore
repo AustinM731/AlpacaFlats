@@ -165,3 +165,7 @@ FlatPanelPCB/drc-report*.json
 # KiCad local-history snapshots and editor lock files
 FlatPanelPCB/.history/
 FlatPanelPCB/~*
+FlatPanelPCB-RevB/drc-report*.json
+FlatPanelPCB-RevB/.history/
+FlatPanelPCB-RevB/~*
+FlatPanelPCB-RevB/gerbers/

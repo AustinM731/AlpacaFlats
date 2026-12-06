@@ -1,0 +1,77 @@
+* AlpacaFlats Rev A vs Rev B Low-Side LED Dimmer — Flicker Stress Comparison
+* Stress condition (matching Rev A flicker-sim.png worst-case):
+*   Pi GPIO 12 PWM @ 1000 Hz, 50% duty, degraded 2.6V high + 0.4Vpp 150Hz/1.7kHz noise
+*   (simulating weak 3.3V drive + ground bounce on Rev A vs buffered MCP1416 + BUK9M11-40EX on Rev B)
+*   LED panel load: 12 ohm (1.0A nominal @ 12V)
+
+.param VF=1k
+.param VD=0.5
+.param VDD=12
+
+* Shared noisy Pi GPIO 12 PWM stimulus (2.6V high + 0.4Vpp noise -> swings 2.2V..3.0V while ON)
+VPWM pwm_clean 0 PULSE(0 2.6 0 10n 10n {VD/VF} {1/VF})
+VNOISE noise_src 0 SIN(0 0.4 170 0 0)
+EPWM pwm_in 0 VALUE={ max(0, V(pwm_clean) + (V(pwm_clean) > 0.5 ? V(noise_src) : 0)) }
+
+* ============================================================================
+* REV A: Direct Pi GPIO -> R1 (10k) -> IRLZ44N (Vto=2.0V, Kp=20, Rds=50mOhm)
+* ============================================================================
+R1_A pwm_in 0 10k
+RG_A pwm_in gate_a 0.05
+VDD_A vdd_a 0 {VDD}
+RLOAD_A vdd_a drain_a 12
+GMOS_A drain_a 0 VALUE={ min(20*pow(max(V(gate_a)-2.0, 0), 2), V(drain_a)/0.05) }
+
+* ============================================================================
+* REV B: Pi GPIO -> R1 (100k) -> MCP1416 (5V rail, VIH=2.4V/VIL=0.8V, Rout=7R)
+*        -> R2 (22R) + R5 (100k) -> BUK9M11-40EX (Vto=1.7V, Rds=11mOhm, Ciss=950pF)
+* ============================================================================
+* Clean 5V rail from AP63205WU synchronous buck (with realistic 50mV ripple)
+V5V v5_buck 0 SIN(5.0 0.05 1100k)
+
+R1_B pwm_in 0 100k
+
+* MCP1416 behavioral non-inverting buffer:
+* Datasheet guarantees VIH >= 2.4V, VIL <= 0.8V (midpoint ~1.6V with hysteresis).
+* Smooth tanh transfer centered at 1.6V with steep transition (~80mV width) -> rail-to-rail 0..5V.
+E_MCP drv_ideal 0 VALUE={ V(v5_buck) * 0.5 * (1 + tanh((V(pwm_in) - 1.6) / 0.08)) }
+ROUT_MCP drv_ideal gate_drv 7
+
+* R2 = 22 ohm series gate damper, R5 = 100k failsafe pulldown, Ciss = 950pF (BUK9M11-40EX)
+R2_B gate_drv gate_b 22
+R5_B gate_b 0 100k
+CISS_B gate_b 0 950p
+
+VDD_B vdd_b 0 {VDD}
+RLOAD_B vdd_b drain_b 12
+* BUK9M11-40EX: Vto=1.7V, transconductance Kp=120 A/V^2, Rds_on=11mOhm @ Vgs=5V
+GMOS_B drain_b 0 VALUE={ min(120*pow(max(V(gate_b)-1.7, 0), 2), V(drain_b)/0.011) }
+
+.tran 2u 20m 0 2u
+
+.control
+run
+let id_a = -i(VDD_A)
+let id_b = -i(VDD_B)
+
+* Measure ON-state drain voltage & current ripple across PWM high window (t = 10.1m to 10.45m, 11.1m to 11.45m, etc.)
+* Sample over full 10ms..20ms window for peaks & ON-state stability
+meas tran vda_min MIN V(drain_a) FROM=10m TO=20m
+meas tran vda_on_max MAX V(drain_a) FROM=14.1m TO=14.45m
+meas tran vdb_min MIN V(drain_b) FROM=10m TO=20m
+meas tran vdb_on_max MAX V(drain_b) FROM=14.1m TO=14.45m
+meas tran ida_on_min MIN id_a FROM=14.1m TO=14.45m
+meas tran ida_on_max MAX id_a FROM=14.1m TO=14.45m
+meas tran idb_on_min MIN id_b FROM=14.1m TO=14.45m
+meas tran idb_on_max MAX id_b FROM=14.1m TO=14.45m
+meas tran vgb_on_min MIN V(gate_b) FROM=14.1m TO=14.45m
+meas tran vgb_on_max MAX V(gate_b) FROM=14.1m TO=14.45m
+
+echo "=== SUMMARY ==="
+print vda_min vda_on_max ida_on_min ida_on_max
+print vdb_min vdb_on_max idb_on_min idb_on_max vgb_on_min vgb_on_max
+
+wrdata /tmp/revb-sim.dat V(pwm_in) V(gate_a) V(drain_a) id_a V(gate_b) V(drain_b) id_b
+quit
+.endc
+.end
