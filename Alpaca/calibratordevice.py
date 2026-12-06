@@ -1,4 +1,4 @@
-import RPi.GPIO as GPIO
+import pigpio
 import subprocess
 from log import logger
 
@@ -14,25 +14,36 @@ class CoverCalibratorDevice:
         self.max_brightness = 100
         self.cover_state = 0  # 0 for absent, 1 for closed, 2 for moving, 3 for open, 4 for Unknown, 5 for Error
         self.pwm_pin = 12
-        self.pwm_frequency = 100000  # PWM frequency in Hz (100000 Hz is a good starting point, bump this value if you see flickering)
-        GPIO.setmode(GPIO.BCM)
-        GPIO.setup(self.pwm_pin, GPIO.OUT)
-        self.pwm_device = GPIO.PWM(self.pwm_pin, self.pwm_frequency)
+        self.pwm_frequency = 1000  # Hardware PWM frequency in Hz (stable with pigpio; the LED panel is unaffected above this)
+        self.pigpio_device = None
 
     def connect(self):
         """
         Connects to Flats Panel.
         """
+        # pigpio needs its daemon running (sudo pigpiod, or systemctl enable pigpiod).
+        # Hardware-timed PWM on GPIO 12 (PWM0) replaces RPi.GPIO's software PWM,
+        # which jittered badly at high frequencies and made the panel flicker.
+        self.pigpio_device = pigpio.pi()
+        if not self.pigpio_device.connected:
+            self.pigpio_device = None
+            raise Exception(
+                "Could not connect to the pigpio daemon. "
+                "Start it with: sudo systemctl enable --now pigpiod"
+            )
+        self.pigpio_device.set_PWM_frequency(self.pwm_pin, self.pwm_frequency)
+        self.pigpio_device.set_PWM_range(self.pwm_pin, 255)
+        self.pigpio_device.set_PWM_dutycycle(self.pwm_pin, 0)  # Initialize PWM with 0% duty cycle
         self.connected = True
-        self.pwm_device.start(0)  # Initialize PWM with 0% duty cycle
 
     def disconnect(self):
         """
         Disconnects from Flats Panel.
         """
         if self.connected:
-            self.pwm_device.stop()
-            GPIO.cleanup()
+            self.pigpio_device.set_PWM_dutycycle(self.pwm_pin, 0)
+            self.pigpio_device.stop()
+            self.pigpio_device = None
             self.connected = False
 
             restart_command = "sudo systemctl restart AlpacaFlats.service"
@@ -49,7 +60,9 @@ class CoverCalibratorDevice:
         if self.connected:
             self.calibrator_state = 3
             self.brightness = brightness
-            self.pwm_device.ChangeDutyCycle(brightness)
+            self.pigpio_device.set_PWM_dutycycle(
+                self.pwm_pin, round(brightness * 255 / self.max_brightness)
+            )
         else:
             raise Exception("Device not connected")
 
@@ -60,7 +73,7 @@ class CoverCalibratorDevice:
         if self.connected:
             self.brightness = 0
             self.calibrator_state = 1
-            self.pwm_device.ChangeDutyCycle(0)
+            self.pigpio_device.set_PWM_dutycycle(self.pwm_pin, 0)
         else:
             raise Exception("Device not connected")
 
