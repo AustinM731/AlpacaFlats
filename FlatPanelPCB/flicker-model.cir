@@ -1,0 +1,51 @@
+* IRLZ44N low-side LED dimmer — flicker reproduction
+* Gate: 3.3V Pi PWM -> R1 10k pulldown -> gate. No series gate resistor.
+* Load: LED panel ~12 ohm (1A @ 12V) from 12V to drain.
+* Goal: show drain current flicker when Vgs hovers near threshold.
+
+.param VLOGIC=3.3
+.param VF=1k
+.param VD=0.5
+.param VDD=12
+
+* Pi GPIO PWM, fast edges (2ns)
+VGATE gate_src 0 PULSE(0 {VLOGIC} 0 2n 2n {VD/VF} {1/VF})
+
+* R1 pulldown gate->GND
+R1 gate_src 0 10k
+
+* trace/contact resistance (none added by designer)
+Rgate gate_src gate 0.05
+
+* IRLZ44N analog model: drain current = Kp*(Vgs-Vto)^2 in saturation,
+* clamped by Vds/Rds_on. Vto=2.0V, Kp effective ~ 20 A/V^2 for this W/L.
+* This reproduces the marginal-enhancement region around Vgs=Vto.
+.param KMOS=20
+.param VTO=2.0
+.param RDS=0.05
+
+* LED panel load
+RLLOAD drain 12V 12
+VDD 12V 0 {VDD}
+
+* Current sense for plotting
+
+GmOS drain 0 value={ min( KMOS*pow(max(V(gate)-VTO,0),2), V(drain)/RDS ) }
+
+.option post=2 numdgt=6
+.tran 5u 60m 0 1u
+
+.control
+run
+* Measure drain current during ON periods: sample at t where gate high
+* Print min/max/mean of Id over several PWM cycles to quantify flicker
+let id = -i(VDD)
+meas tran id_mean AVG id FROM=40m TO=60m
+meas tran id_max MAX id FROM=40m TO=60m
+meas tran id_min MIN id FROM=40m TO=60m
+* Also measure gate voltage swing during ON to see threshold hovering
+meas tran vg_max MAX V(gate) FROM=40m TO=60m
+meas tran vg_min MIN V(gate) FROM=40m TO=60m
+print id_mean id_max id_min vg_max vg_min
+.endc
+.end
