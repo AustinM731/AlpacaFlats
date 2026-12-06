@@ -19,6 +19,10 @@ apt-get install -y python3 python3-venv git
 mkdir -p $APP_DIR
 git clone $GITHUB_REPO $GIT_CLONE_DIR
 
+# pigpio: hardware-timed PWM for the panel (install lib + Python module, enable daemon)
+apt-get install -y pigpio python3-pigpio
+systemctl enable --now pigpiod
+
 # Set up Python virtual environment
 if [ ! -d "$VENV_DIR" ]; then
     python3 -m venv $VENV_DIR

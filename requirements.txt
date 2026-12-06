@@ -1,4 +1,4 @@
 falcon
 Werkzeug
 toml
-RPi.GPIO
+pigpio

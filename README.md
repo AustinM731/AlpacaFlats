@@ -5,11 +5,12 @@ Alpaca Flats is an ASCOM Alpaca driver designed to control a Cover Calibrator De
 
 ## Features
 - **ASCOM Alpaca Compatibility**: Fully compatible with the ASCOM Alpaca standard, facilitating broad interoperability with various astronomy software.
-- **PWM Signal Control**: Utilizes the GPIO header of a Raspberry Pi to modulate the intensity of an LED tracing panel through PWM signaling.
+- **PWM Signal Control**: Utilizes the GPIO header of a Raspberry Pi to modulate the intensity of an LED tracing panel through hardware-timed PWM signaling via pigpio on GPIO 12.
 - **Customizable LED Intensity**: Offers adjustable brightness settings to cater to different observational needs and environments.
 
 ## Prerequisites
 - A Raspberry Pi (Model 3B or newer recommended) with Raspberry Pi OS (Bookworm) installed. Ubuntu or other linux distributions may work, but have not been tested.
+- pigpio daemon running (`sudo systemctl enable --now pigpiod`).
 - Basic understanding of the Raspberry Pi GPIO.
 - An ASCOM Alpaca compatible client software.
 
