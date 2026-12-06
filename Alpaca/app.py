@@ -135,7 +135,7 @@ def init_routes(app: App, devname: str, module):
 
     Args:
         app (App): The instance of the Falcon processor app
-        devname (str): The name of the device (e.g. 'rotator")
+        devname (str): The name of the device (e.g. 'covercalibrator')
         module (module): Module object containing responder classes
 
     Notes:
@@ -253,7 +253,7 @@ def main():
     falc_app.add_route(f'/management/v{API_VERSION}/description', management.description())
     falc_app.add_route(f'/management/v{API_VERSION}/configureddevices', management.configureddevices())
     falc_app.add_route('/setup', setup.svrsetup())
-    falc_app.add_route(f'/setup/v{API_VERSION}/rotator/{{devnum}}/setup', setup.devsetup())
+    falc_app.add_route(f'/setup/v{API_VERSION}/covercalibrator/{{devnum}}/setup', setup.devsetup())
 
     #
     # Install the unhandled exception processor. See above,
@@ -264,6 +264,8 @@ def main():
     # SERVER APPLICATION
     # ------------------
     # Using the lightweight built-in Python wsgi.simple_server
+    # An empty ip_address ('' in config.toml) means "all interfaces", which is the
+    # intended default: the server binds whatever address the Pi is assigned.
     with make_server(Config.ip_address, Config.port, falc_app, handler_class=LoggingWSGIRequestHandler) as httpd:
         logger.info(f'==STARTUP== Serving on {Config.ip_address}:{Config.port}. Time stamps are UTC.')
         # Serve until process is killed

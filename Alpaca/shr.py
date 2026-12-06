@@ -80,7 +80,7 @@ def set_shr_logger(lgr):
 class DeviceMetadata:
     """ Metadata describing the Alpaca Device/Server """
     Version = '0.2'
-    Description = 'Alpaca Sample Rotator '
+    Description = 'Alpaca Flats Panel'
     Manufacturer = 'ASCOM Initiative'
 
 
@@ -88,8 +88,8 @@ class DeviceMetadata:
 # Data Validation
 # ---------------
 _bools = ['true', 'false']                               # Only valid JSON bools allowed
-def to_bool(str: str) -> bool:
-    val = str.lower()
+def to_bool(value: str) -> bool:
+    val = value.lower()
     if val not in _bools:
         raise HTTPBadRequest(title=_bad_title, description=f'Bad boolean value "{val}"')
     return val == _bools[0]

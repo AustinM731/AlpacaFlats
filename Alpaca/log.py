@@ -70,7 +70,11 @@ def init_logging():
     logger = logging.getLogger()                # Root logger, see above
     formatter = logging.Formatter('%(asctime)s.%(msecs)03d %(levelname)s %(message)s', '%Y-%m-%dT%H:%M:%S')
     formatter.converter = time.gmtime           # UTC time
-    logger.handlers[0].setFormatter(formatter)  # This is the stdout handler, level set above
+    # Capture the stdout handler basicConfig() created, if there is one: a root
+    # logger that already has handlers has no stdout handler at handlers[0].
+    stdout_handler = logger.handlers[0] if logger.handlers else None
+    if stdout_handler is not None:
+        stdout_handler.setFormatter(formatter)
     # Add a logfile handler, same formatter and level
     handler = logging.handlers.RotatingFileHandler('alpyca.log',
                                                     mode='w',
@@ -85,9 +89,9 @@ def init_logging():
         """
             This allows control of logging to stdout by simply
             removing the stdout handler from the logger's
-            handler list. It's always handler[0] as created
-            by logging.basicConfig()
+            handler list.
         """
-        logger.debug('Logging to stdout disabled in settings')
-        logger.removeHandler(logger.handlers[0])    # This is the stdout handler
+        if stdout_handler is not None:
+            logger.debug('Logging to stdout disabled in settings')
+            logger.removeHandler(stdout_handler)
     return logger

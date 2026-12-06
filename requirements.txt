@@ -1,4 +1,3 @@
 falcon
-Werkzeug
 toml
 pigpio

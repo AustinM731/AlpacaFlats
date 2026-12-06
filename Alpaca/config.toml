@@ -1,4 +1,4 @@
-title = "Alpaca Sample Driver (Rotator)"
+title = "Alpaca Flats Panel"
 
 [network]
 ip_address = ''             # Any address
@@ -7,11 +7,6 @@ port = 5555
 [server]
 location = 'Anywhere on Earth'  # Anything you want here
 verbose_driver_exceptions = true
-
-[device]
-can_reverse = true
-step_size = 1.0
-steps_per_sec = 6
 
 [logging]
 log_level = 'INFO'
