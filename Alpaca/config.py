@@ -50,10 +50,7 @@ import logging
 _dict = {}
 _dict = toml.load(f'{sys.path[0]}/config.toml')    # Errors here are fatal.
 def get_toml(sect: str, item: str):
-    if not _dict is {}:
-        return _dict[sect][item]
-    else:
-        return ''
+    return _dict[sect][item]
 
 class Config:
     """Device configuration in ``config.toml``"""
@@ -67,12 +64,6 @@ class Config:
     # --------------
     location: str = get_toml('server', 'location')
     verbose_driver_exceptions: bool = get_toml('server', 'verbose_driver_exceptions')
-    # --------------
-    # Device Section
-    # --------------
-    can_reverse: bool = get_toml('device', 'can_reverse')
-    step_size: float = get_toml('device', 'step_size')
-    steps_per_sec: int = get_toml('device', 'steps_per_sec')
     # ---------------
     # Logging Section
     # ---------------
