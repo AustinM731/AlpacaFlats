@@ -105,7 +105,7 @@
 			)
 		)
 		(property "Value" "IRLZ44NPBF"
-			(at 6.0 -7.1 270)
+			(at 6.0023 -6.8348 270)
 			(layer "F.SilkS")
 			(uuid "e1e8cdd5-a823-4751-864d-18b5f211fe68")
 			(effects
