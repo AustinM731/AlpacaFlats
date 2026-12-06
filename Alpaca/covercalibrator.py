@@ -153,19 +153,6 @@ class CalibratorState:
             resp.text = PropertyResponse(None, req, DriverException(0x500, 'Covercalibrator.Calibratorstate failed', ex)).json
 
 
-@before(PreProcessRequest(maxdev))
-class CoverState:
-
-    def on_get(self, req: Request, resp: Response, devnum: int):
-        if not calibrator_device.connected:
-            resp.text = PropertyResponse(None, req, NotConnectedException()).json
-            return
-        try:
-            val = calibrator_device.cover_state
-            resp.text = PropertyResponse(val, req).json
-        except Exception as ex:
-            resp.text = PropertyResponse(None, req, DriverException(0x500, 'Covercalibrator.Coverstate failed', ex)).json
-
 
 @before(PreProcessRequest(maxdev))
 class MaxBrightness:
@@ -192,7 +179,7 @@ class CalibratorOff:
             resp.text = MethodResponse(req, MethodNotImplementedException()).json
             return
         if not calibrator_device.connected:
-            resp.text = PropertyResponse(None, req, NotConnectedException()).json
+            resp.text = MethodResponse(req, NotConnectedException()).json
             return
         try:
             calibrator_device.turn_off()
@@ -206,15 +193,14 @@ class calibratoron:
 
     def on_put(self, req: Request, resp: Response, devnum: int):
         if not calibrator_device.connected:
-            resp.text = PropertyResponse(None, req,
-                            NotConnectedException()).json
+            resp.text = MethodResponse(req, NotConnectedException()).json
             return
         brightnessstr = get_request_field('Brightness', req)      # Raises 400 bad request if missing
         try:
             brightness = int(brightnessstr)
         except:
             resp.text = MethodResponse(req,
-                            InvalidValueException(f'Brightness " + brightnessstr + " not a valid number.')).json
+                            InvalidValueException(f'Brightness {brightnessstr} not a valid number.')).json
             return
         if brightness < 0 or brightness > 100:
             resp.text = MethodResponse(req,
@@ -228,52 +214,3 @@ class calibratoron:
                             DriverException(0x500, 'Covercalibrator.Calibratoron failed', ex)).json
 
 
-@before(PreProcessRequest(maxdev))
-class CloseCover:
-
-    def on_put(self, req: Request, resp: Response, devnum: int):
-        if calibrator_device.cover_state == 0:
-            resp.text = MethodResponse(req, MethodNotImplementedException()).json
-            return
-        if not calibrator_device.connected:
-            resp.text = PropertyResponse(None, req, NotConnectedException()).json
-            return
-        try:
-            calibrator_device.close_cover()
-            resp.text = MethodResponse(req).json
-        except Exception as ex:
-            resp.text = MethodResponse(req, DriverException(0x500, 'Covercalibrator.Closecover failed', ex)).json
-
-
-@before(PreProcessRequest(maxdev))
-class OpenCover:
-
-    def on_put(self, req: Request, resp: Response, devnum: int):
-        if calibrator_device.cover_state == 0:
-            resp.text = MethodResponse(req, MethodNotImplementedException()).json
-            return
-        if not calibrator_device.connected:
-            resp.text = PropertyResponse(None, req, NotConnectedException()).json
-            return
-        try:
-            calibrator_device.open_cover()
-            resp.text = MethodResponse(req).json
-        except Exception as ex:
-            resp.text = MethodResponse(req, DriverException(0x500, 'Covercalibrator.Opencover failed', ex)).json
-
-
-@before(PreProcessRequest(maxdev))
-class HaltCover:
-
-    def on_put(self, req: Request, resp: Response, devnum: int):
-        if calibrator_device.cover_state == 0:
-            resp.text = MethodResponse(req, MethodNotImplementedException()).json
-            return
-        if not calibrator_device.connected:
-            resp.text = PropertyResponse(None, req, NotConnectedException()).json
-            return
-        try:
-            calibrator_device.halt_cover()
-            resp.text = MethodResponse(req).json
-        except Exception as ex:
-            resp.text = MethodResponse(req, DriverException(0x500, 'Covercalibrator.Haltcover failed', ex)).json
