@@ -20,10 +20,10 @@ Download/Copy and run the installation script, which will automatically clone th
 
 ```bash
 # Ensure the script is executable
-chmod +x install_script.sh
+chmod +x setup.sh
 
 # Execute the script (requires sudo privileges)
-sudo ./install_script.sh
+sudo ./setup.sh
 ```
 ## Usage
 ### General Usage
@@ -43,7 +43,7 @@ ip a
 
 - **Understanding the Hardware Logic**: The calibratordevice.py file manages the brightness, calibrator state, and cover state of the LED panel, and handles the PWM signals on the Raspberry Pi's GPIO.
 
-- **Adding New Device Features**: The calibratordevice.py file can be modified to add new features to the device, such as a motorized cover, the API endpoints for which already exist in the Alpaca Flats driver.
+- **Adding New Device Features**: The calibratordevice.py file can be modified to add new features to the device, such as a motorized cover. The Alpaca Covercalibrator device type exposes the cover API endpoints (CoverState, CloseCover, OpenCover, HaltCover); the driver does not currently implement a motorized cover, so these endpoints are not included.
 
 - **API and Device Interaction**: The covercalibrator.py file handles Alpaca API responses and is key to the interaction between the Alpaca Flats driver and ASCOM Alpaca clients.
 

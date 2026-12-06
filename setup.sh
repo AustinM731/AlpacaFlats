@@ -15,9 +15,13 @@ VENV_DIR="$GIT_CLONE_DIR/venv"
 apt-get update
 apt-get install -y python3 python3-venv git
 
-# Create application directory and clone the repo
+# Create application directory, then clone the repo or update the existing clone
 mkdir -p $APP_DIR
-git clone $GITHUB_REPO $GIT_CLONE_DIR
+if [ -d "$GIT_CLONE_DIR" ]; then
+    git -C "$GIT_CLONE_DIR" pull --ff-only
+else
+    git clone $GITHUB_REPO $GIT_CLONE_DIR
+fi
 
 # pigpio: hardware-timed PWM for the panel (install lib + Python module, enable daemon)
 apt-get install -y pigpio python3-pigpio
