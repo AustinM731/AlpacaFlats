@@ -1,5 +1,4 @@
 import pigpio
-import subprocess
 from log import logger
 
 class CoverCalibratorDevice:
@@ -12,7 +11,6 @@ class CoverCalibratorDevice:
         self.calibrator_state = 1  # 0 for disabled, 1 for Off, 2 for CoolingDown, 3 for Ready, 4 for Unknown
         self.brightness = 0
         self.max_brightness = 100
-        self.cover_state = 0  # 0 for absent, 1 for closed, 2 for moving, 3 for open, 4 for Unknown, 5 for Error
         self.pwm_pin = 12
         self.pwm_frequency = 1000  # Hardware PWM frequency in Hz (stable with pigpio; the LED panel is unaffected above this)
         self.pigpio_device = None
@@ -21,16 +19,25 @@ class CoverCalibratorDevice:
         """
         Connects to Flats Panel.
         """
-        # pigpio needs its daemon running (sudo pigpiod, or systemctl enable pigpiod).
+        # pigpio needs its daemon running (sudo pigpiod).
         # Hardware-timed PWM on GPIO 12 (PWM0) replaces RPi.GPIO's software PWM,
         # which jittered badly at high frequencies and made the panel flicker.
-        self.pigpio_device = pigpio.pi()
-        if not self.pigpio_device.connected:
+        if self.pigpio_device is not None and self.pigpio_device.connected:
+            return  # Already connected; connect() is idempotent
+        # A dead daemon can make pigpio.pi() raise instead of returning
+        # connected=False, so catch both failure modes.
+        try:
+            device = pigpio.pi()
+        except Exception:
+            device = None
+        if device is None or not device.connected:
+            device = None
             self.pigpio_device = None
             raise Exception(
                 "Could not connect to the pigpio daemon. "
-                "Start it with: sudo systemctl enable --now pigpiod"
+                "Start it with: sudo pigpiod (see the README for auto-start)"
             )
+        self.pigpio_device = device
         self.pigpio_device.set_PWM_frequency(self.pwm_pin, self.pwm_frequency)
         self.pigpio_device.set_PWM_range(self.pwm_pin, 255)
         self.pigpio_device.set_PWM_dutycycle(self.pwm_pin, 0)  # Initialize PWM with 0% duty cycle
@@ -46,12 +53,6 @@ class CoverCalibratorDevice:
             self.pigpio_device = None
             self.connected = False
 
-            restart_command = "sudo systemctl restart AlpacaFlats.service"
-            try:
-                subprocess.run(restart_command, shell=True, check=True)
-                logger.info("Service restarted successfully.")
-            except subprocess.CalledProcessError as e:
-                logger.error(f"Failed to restart service: {e}")
 
     def turn_on(self, brightness):
         """
@@ -74,33 +75,6 @@ class CoverCalibratorDevice:
             self.brightness = 0
             self.calibrator_state = 1
             self.pigpio_device.set_PWM_dutycycle(self.pwm_pin, 0)
-        else:
-            raise Exception("Device not connected")
-
-    def close_cover(self):
-        """
-        Closes the cover of the calibrator.
-        """
-        if self.connected:
-            self.cover_state = 1
-        else:
-            raise Exception("Device not connected")
-
-    def open_cover(self):
-        """
-        Opens the cover of the calibrator.
-        """
-        if self.connected:
-            self.cover_state = 3
-        else:
-            raise Exception("Device not connected")
-
-    def halt_cover(self):
-        """
-        Halts movement of the cover of the calibrator.
-        """
-        if self.connected:
-            self.cover_state = 4
         else:
             raise Exception("Device not connected")
 
