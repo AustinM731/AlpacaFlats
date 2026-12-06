@@ -458,6 +458,7 @@
 		(at 122.7 109.858 90)
 		(property "Reference" "C4"
 			(at -0.142 -5.7 90)
+			(at -1.642 -1.7 90)
 			(layer "F.SilkS")
 			(uuid "6bb5af87-2fee-434c-94d5-2200bac5c64e")
 			(effects
